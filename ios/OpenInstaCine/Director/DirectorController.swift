@@ -43,6 +43,7 @@ final class DirectorController {
     @ObservationIgnored private var governor = MoveGovernor()
     @ObservationIgnored private var memory = FrameMemory.empty
     @ObservationIgnored private var loop: Task<Void, Never>?
+    @ObservationIgnored private var checking = false
 
     init(frames: FrameSource, finder: PeopleFinder, mover: GimbalMoving, logDirectory: URL,
          context: @escaping () -> (appActive: Bool, linkLive: Bool, mirrored: Bool),
@@ -86,14 +87,21 @@ final class DirectorController {
 
     /// One check. On `.confirm` it re-checks a newer frame at once, a single time.
     func runCheck() async {
-        guard mode != .off else { return }
+        // Checks never overlap: a second one waiting on Vision or a fresh frame could confirm the first.
+        guard mode != .off, !checking else { return }
+        checking = true
+        defer { checking = false }
         guard let frame = frames.latestFrame() else {
             record(.hold("no_frame"), people: 0)
             return
         }
         let admission = await check(frame)
         guard case .confirm = admission else { return }
-        guard let fresh = await newerFrame(than: frame.buffer) else { return }
+        guard let fresh = await newerFrame(than: frame.buffer) else {
+            governor.clearPending()
+            record(.hold("no_fresh_frame"), people: lastPeople.count)
+            return
+        }
         _ = await check(fresh)
     }
 

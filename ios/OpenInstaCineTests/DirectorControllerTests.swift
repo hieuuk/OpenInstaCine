@@ -10,12 +10,13 @@ private func makeBuffer() -> CVPixelBuffer {
     return buffer!
 }
 
-/// A new buffer on every call, received `age` seconds before `now`.
+/// A new buffer on every call (or always the same one), received `age` seconds before `now`.
 private final class FakeFrames: FrameSource {
     var age: TimeInterval = 0
+    var fixed: CVPixelBuffer?
     var now: () -> Date
     init(now: @escaping () -> Date) { self.now = now }
-    func latestFrame() -> (buffer: CVPixelBuffer, receivedAt: Date)? { (makeBuffer(), now().addingTimeInterval(-age)) }
+    func latestFrame() -> (buffer: CVPixelBuffer, receivedAt: Date)? { (fixed ?? makeBuffer(), now().addingTimeInterval(-age)) }
 }
 
 private struct FakeFinder: PeopleFinder {
@@ -105,5 +106,34 @@ final class DirectorControllerTests: XCTestCase {
         await c.runCheck()
         c.mode = .off
         XCTAssertFalse(c.latestLogEntries().isEmpty)
+    }
+
+    func testNoNewerFrameNeverExecutes() async {
+        let mover = FakeMover()
+        let frames = FakeFrames(now: { [t0] in t0 })
+        frames.fixed = makeBuffer()
+        let c = make(mover, frames: frames)
+        c.mode = .steer
+        for _ in 0..<5 { await c.runCheck() }
+        XCTAssertEqual(mover.performed.count, 0, "a move needs a second, different frame")
+    }
+
+    func testBusFrameAgeUsesDecoderTime() {
+        let buffer = makeBuffer()
+        let now = t0
+        let source = LiveBusFrameSource(buffer: { buffer }, decodedAt: { now.addingTimeInterval(-18) }, clock: { now })
+        let frame = source.latestFrame()
+        XCTAssertEqual(now.timeIntervalSince(frame!.receivedAt), 18, accuracy: 0.01,
+                       "a buffer first seen now but decoded 18 s ago is 18 s old")
+    }
+
+    func testBusFrameAgeUsesFirstSightingWhenOlder() {
+        let buffer = makeBuffer()
+        var now = t0
+        let source = LiveBusFrameSource(buffer: { buffer }, decodedAt: { now }, clock: { now })
+        _ = source.latestFrame()
+        now = t0.addingTimeInterval(10)
+        XCTAssertEqual(now.timeIntervalSince(source.latestFrame()!.receivedAt), 10, accuracy: 0.01,
+                       "the same buffer seen again is as old as its first sighting")
     }
 }
