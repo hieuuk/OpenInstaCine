@@ -38,8 +38,3 @@ extension AppModel {
     }
 }
 
-/// Suggest-only builds: the director never touches the gimbal. Replaced by `GimbalMover` for Steer.
-final class NoGimbalMoves: GimbalMoving {
-    func perform(_ v: Verdict) async {}
-    func stopNow() {}
-}

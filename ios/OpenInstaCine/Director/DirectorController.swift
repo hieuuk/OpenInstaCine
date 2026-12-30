@@ -11,7 +11,7 @@ protocol PeopleFinder {
     func people(in buffer: CVPixelBuffer, mirrored: Bool) async -> [Person]
 }
 
-protocol GimbalMoving: AnyObject {
+@MainActor protocol GimbalMoving: AnyObject {
     func perform(_ v: Verdict) async
     func stopNow()
 }
@@ -71,6 +71,17 @@ final class DirectorController {
             }
         }
         onModeChange(mode)
+    }
+
+    /// Stop any move at once (app leaving the foreground). The mode stays; checks hold while inactive.
+    func interrupt() { mover.stopNow() }
+
+    /// The newest session log in the log folder, oldest entry first.
+    func latestLogEntries() -> [LogEntry] {
+        let files = (try? FileManager.default.contentsOfDirectory(at: logDirectory, includingPropertiesForKeys: nil)) ?? []
+        guard let newest = files.filter({ $0.pathExtension == "jsonl" }).max(by: { $0.lastPathComponent < $1.lastPathComponent })
+        else { return [] }
+        return (try? SessionLog(fileURL: newest).entries()) ?? []
     }
 
     /// One check. On `.confirm` it re-checks a newer frame at once, a single time.

@@ -88,4 +88,22 @@ final class DirectorControllerTests: XCTestCase {
         c.mode = .off
         XCTAssertEqual(mover.stops, 1)
     }
+
+    func testInterruptStopsMoverAndKeepsMode() {
+        let mover = FakeMover()
+        let c = make(mover)
+        c.mode = .steer
+        c.interrupt()
+        XCTAssertEqual(mover.stops, 1)
+        XCTAssertEqual(c.mode, .steer)
+    }
+
+    func testLatestLogEntriesReadsNewestSession() async {
+        let mover = FakeMover()
+        let c = make(mover)
+        c.mode = .suggest
+        await c.runCheck()
+        c.mode = .off
+        XCTAssertFalse(c.latestLogEntries().isEmpty)
+    }
 }

@@ -4,8 +4,8 @@ import SwiftUI
 /// The director's box, suggested direction and mode control, over the live picture.
 struct DirectorOverlay: View {
     @Environment(AppModel.self) private var model
-    /// Modes offered in the control. Steer is added once bounded moves exist.
-    var modes: [DirectorMode] = [.off, .suggest]
+    var modes: [DirectorMode] = [.off, .suggest, .steer]
+    @State private var showsLog = false
 
     var body: some View {
         let director = model.director
@@ -25,6 +25,17 @@ struct DirectorOverlay: View {
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 60 * CGFloat(modes.count))
+                    HStack {
+                        if director.mode != .off {
+                            Button { director.mode = .off } label: {
+                                Text("STOP").font(.title2.bold()).padding(.horizontal, 28).padding(.vertical, 10)
+                                    .background(.red, in: Capsule()).foregroundStyle(.white)
+                            }
+                            .accessibilityLabel("Stop the director")
+                        }
+                        Button("Log") { showsLog = true }.font(.caption.bold()).padding(6)
+                            .background(.black.opacity(0.6), in: Capsule())
+                    }
                     if director.mode != .off, let text = Self.caption(director.suggestion) {
                         Label(text, systemImage: Self.arrow(director.suggestion))
                             .font(.callout.bold()).padding(6).background(.black.opacity(0.6), in: Capsule())
@@ -38,6 +49,7 @@ struct DirectorOverlay: View {
                 .padding(.top, 8)
             }
         }
+        .sheet(isPresented: $showsLog) { DirectorLogView(entries: model.director.latestLogEntries()) }
     }
 
     /// The 16:9 preview, aspect-fit in the container.
@@ -66,6 +78,23 @@ struct DirectorOverlay: View {
         case (.right, _): return "arrow.right"
         case (_, .up): return "arrow.up"
         default: return "arrow.down"
+        }
+    }
+}
+
+/// The last session's decisions, oldest first. Text only.
+struct DirectorLogView: View {
+    let entries: [LogEntry]
+    var body: some View {
+        NavigationStack {
+            List(Array(entries.enumerated()), id: \.offset) { _, e in
+                VStack(alignment: .leading) {
+                    Text("\(e.time.formatted(date: .omitted, time: .standard))  \(e.mode)  \(e.admission)").font(.caption.monospaced())
+                    Text("\(e.reason)  ·  \(e.people) people\(e.move.map { "  ·  " + $0 } ?? "")").font(.caption)
+                }
+            }
+            .overlay { if entries.isEmpty { Text("No director session yet").foregroundStyle(.secondary) } }
+            .navigationTitle("Director log")
         }
     }
 }

@@ -73,6 +73,7 @@ struct LinkExperience: View {
             if phase == .openingDatalink { LocalVPNNotice.app.noteIfActive() }
         }
         .onChange(of: scenePhase) { _, phase in
+            if phase != .active { model.director.interrupt() }
             // Back from Settings after Bluetooth was off or not allowed: look again.
             if phase == .active { model.integration.retryDiscovery() }
         }
