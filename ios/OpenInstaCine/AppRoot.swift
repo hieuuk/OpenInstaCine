@@ -171,6 +171,8 @@ final class AppModel {
     var assist = LiveAssistState()
     /// Decoded-frame scopes. Filled by `HevcDecoder.handleDecodedFrame` — not camera DUML.
     var frameSamples = LiveFrameSampleBus(profile: ScopeExposureCeiling.sourceProfile)
+    /// Cameraman AI: the automatic director (Off / Suggest / Steer) over the live picture.
+    @ObservationIgnored lazy var director: DirectorController = makeDirector(mover: NoGimbalMoves())
     @ObservationIgnored var inspectorPreview = MonitorInspectorImageRenderer()
     @ObservationIgnored let liveBackdrop = MonitorVideoBackdropRenderer()
     @ObservationIgnored let playbackBackdrop = MonitorVideoBackdropRenderer()

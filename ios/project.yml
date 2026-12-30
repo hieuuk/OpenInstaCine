@@ -12,6 +12,9 @@ options:
 packages:
   OpenInstaViewCore:
     path: ..
+  # Cameraman AI's director decisions (pure Swift), next to this fork in cameraman-ai/.
+  Director:
+    path: ../../Director
   # The OpenCine platform package: common camera contracts (OpenCineCore), portable media math
   # (OpenCineMedia, also re-exported by OpenInstaViewCore, whose Package.swift names the same
   # ../OpenCine checkout), shared UI 2.0 (MonitorUI, MonitorPresentation) and the Insta360 Luna
@@ -44,6 +47,7 @@ targets:
         script: python3 "${SRCROOT}/../../OpenCine/scripts/stage-legal-resources.py" --app "${SRCROOT}/.." "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Legal"
         basedOnDependencyAnalysis: false
     dependencies:
+      - package: Director
       - package: OpenInstaViewCore
         product: OpenInstaViewCore
       - package: OpenCine
@@ -186,6 +190,7 @@ targets:
       - OpenInstaCineTests
       - ../../OpenCine/Tests/MonitorUITests/MonitorPortraitHeaderClearanceTests.swift
     dependencies:
+      - package: Director
       # The shared hosted-test wait; dependency-free, so no second copy of a host module.
       - package: OpenCine
         product: OpenCineHostedTestSupport

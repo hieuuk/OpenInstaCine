@@ -45,7 +45,7 @@ struct LinkExperience: View {
             pairingFlow: model.pairingFlow(),
             coverPresentation: .shell
         ) { _ in
-            LiveViewScreen()
+            LiveViewScreen().overlay { DirectorOverlay() }
         } page: { cover in
             AppPanelHost(cover: cover)
         }
