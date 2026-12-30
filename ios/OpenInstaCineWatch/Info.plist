@@ -30,6 +30,6 @@
 	<key>WKSupportsAlwaysOnDisplay</key>
 	<true/>
 	<key>WKCompanionAppBundleIdentifier</key>
-	<string>com.opencapture.openinstacine</string>
+	<string>uk.hieuuk.cameraman</string>
 </dict>
 </plist>

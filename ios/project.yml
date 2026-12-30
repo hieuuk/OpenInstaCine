@@ -1,6 +1,6 @@
 name: OpenInstaCine
 options:
-  bundleIdPrefix: com.opencapture
+  bundleIdPrefix: uk.hieuuk
   deploymentTarget:
     iOS: "17.0"
     watchOS: "10.0"
@@ -113,7 +113,7 @@ targets:
         DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
         # Same App ID as Android and the App Store Connect record. Enable Hotspot
         # Configuration on this identifier in the Developer portal.
-        PRODUCT_BUNDLE_IDENTIFIER: com.opencapture.openinstacine
+        PRODUCT_BUNDLE_IDENTIFIER: uk.hieuuk.cameraman
         PRODUCT_NAME: OpenInstaCine
         TARGETED_DEVICE_FAMILY: "1,2"
         # Do not put XML comments in the entitlements plist. ProcessProductPackaging
@@ -125,7 +125,7 @@ targets:
         SUPPORTS_MACCATALYST: YES
         DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
         MACOSX_DEPLOYMENT_TARGET: "14.0"
-        "PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]": com.opencapture.openinstacine.module
+        "PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]": uk.hieuuk.cameraman.module
         # Optimize Interface for Mac (device family 6): points map 1:1 and text shows at its real
         # size, instead of the whole window scaled to 77 % as an iPad. iOS keeps "1,2".
         "TARGETED_DEVICE_FAMILY[sdk=macosx*]": "2,6"
@@ -135,7 +135,7 @@ targets:
         GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) CI_SILENCE_GL_DEPRECATION=1"
         OTHER_SWIFT_FLAGS: "$(inherited) -Xcc -DCI_SILENCE_GL_DEPRECATION"
         # Same team as OpenZCine, which already has the Hotspot Configuration capability.
-        DEVELOPMENT_TEAM: "4V4EGQ6LZA"
+        DEVELOPMENT_TEAM: "7YXP5HX424"
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: OpenInstaCine
@@ -229,8 +229,8 @@ targets:
       base:
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: com.opencapture.openinstacine.tests
-        DEVELOPMENT_TEAM: "4V4EGQ6LZA"
+        PRODUCT_BUNDLE_IDENTIFIER: uk.hieuuk.cameraman.tests
+        DEVELOPMENT_TEAM: "7YXP5HX424"
         CODE_SIGN_STYLE: Automatic
         BUNDLE_LOADER: $(TEST_HOST)
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/OpenInstaCine.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/OpenInstaCine
@@ -252,10 +252,10 @@ targets:
     settings:
       base:
         SWIFT_VERSION: "6.0"
-        PRODUCT_BUNDLE_IDENTIFIER: com.opencapture.openinstacine.watch
+        PRODUCT_BUNDLE_IDENTIFIER: uk.hieuuk.cameraman.watch
         PRODUCT_NAME: OpenInstaCineWatch
         TARGETED_DEVICE_FAMILY: "4"
-        DEVELOPMENT_TEAM: "4V4EGQ6LZA"
+        DEVELOPMENT_TEAM: "7YXP5HX424"
         CODE_SIGN_STYLE: Automatic
         SKIP_INSTALL: YES
         GENERATE_INFOPLIST_FILE: NO
@@ -287,9 +287,9 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         # Declares the conformance profile before any test runs (ConformanceApp.swift).
         INFOPLIST_KEY_NSPrincipalClass: $(PRODUCT_MODULE_NAME).ConformanceApp
-        PRODUCT_BUNDLE_IDENTIFIER: com.opencapture.openinstacine.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: uk.hieuuk.cameraman.uitests
         TEST_TARGET_NAME: OpenInstaCine
-        DEVELOPMENT_TEAM: "4V4EGQ6LZA"
+        DEVELOPMENT_TEAM: "7YXP5HX424"
         CODE_SIGN_STYLE: Automatic
 
 schemes:

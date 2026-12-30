@@ -80,7 +80,7 @@ macos-build *args: ios-generate
 ios-run device: ios-generate
     xcodebuild -project ios/OpenInstaCine.xcodeproj -scheme OpenInstaCine -destination 'generic/platform=iOS' -derivedDataPath .local/DDdev -allowProvisioningUpdates build
     xcrun devicectl device install app --device {{device}} .local/DDdev/Build/Products/Debug-iphoneos/OpenInstaCine.app
-    xcrun devicectl device process launch --device {{device}} --activate --terminate-existing com.opencapture.openinstacine
+    xcrun devicectl device process launch --device {{device}} --activate --terminate-existing uk.hieuuk.cameraman
 
 # The shared conformance scenarios (OpenCine docs/conformance/SCENARIOS.md) on the simulator `udid`,
 # which needs accessibility enabled (OpenCine scripts/ios-private-simulator.py create).
