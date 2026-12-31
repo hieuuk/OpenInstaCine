@@ -1,5 +1,6 @@
 import Director
 import SwiftUI
+import UIKit
 
 /// The director's box, suggested direction and mode control, over the live picture.
 struct DirectorOverlay: View {
@@ -46,10 +47,18 @@ struct DirectorOverlay: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.top, 8)
+                .padding(.top, 8 + Self.windowTopInset(size: geo.size))
             }
         }
         .sheet(isPresented: $showsLog) { DirectorLogView(entries: model.director.latestLogEntries()) }
+    }
+
+    /// The live screen ignores the safe area, so SwiftUI reports 0 here: read the window's
+    /// inset to clear the Dynamic Island. `size` only makes rotation re-read it.
+    static func windowTopInset(size: CGSize) -> CGFloat {
+        let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).first(where: \.isKeyWindow)
+        return window?.safeAreaInsets.top ?? 0
     }
 
     /// The 16:9 preview, aspect-fit in the container.
